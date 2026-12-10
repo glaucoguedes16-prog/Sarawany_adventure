@@ -1,0 +1,29 @@
+{
+  "name": "sarawany-adventure-biology-in-practice",
+  "version": "1.0.0",
+  "description": "Sarawany Adventure: Biology in Practice - 2D Pixel Art Educational Adventure Game (Web, PWA & Android)",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "npx http-server . -p 8080 -c-1",
+    "prepare:www": "node -e \"const fs=require('fs');fs.rmSync('www',{recursive:true,force:true});fs.mkdirSync('www');for(const p of ['index.html','styles.css','manifest.json','service-worker.js','assets','src']){fs.cpSync(p,'www/'+p,{recursive:true});}\"",
+    "cap:sync": "npm run prepare:www && npx cap sync android",
+    "android:debug": "npm run cap:sync && cd android && ./gradlew assembleDebug"
+  },
+  "keywords": [
+    "biology",
+    "pixel-art",
+    "html5-game",
+    "pwa",
+    "capacitor",
+    "android"
+  ],
+  "author": "Glauco Guedes",
+  "license": "MIT",
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#161024" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Sarawany Adventure: Biology in Practice — Jogo 2D Pixel Art de exploração biológica, ecologia de campo e pesquisa científica." />
+  <title>Sarawany Adventure: Biology in Practice</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" width="960" height="540" aria-label="Sarawany Adventure Canvas"></canvas>
+
+    <!-- Loading Overlay -->
+    <div id="loadingScreen" class="overlay active">
+      <div class="pixel-panel loading-card">
+        <img src="./assets/ui/logo.png" alt="Sarawany Adventure" class="boot-logo" />
+        <p class="subtitle">Preparando equipamentos de campo UEPB e diário biológico...</p>
+        <div class="progress-track">
+          <div id="loadingBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <span id="loadingText" class="mono-small">Carregando recursos (0%)</span>
+      </div>
+    </div>
+
+    <!-- HUD Top Bar (Consolidated Upper HUD for Maximum Viewport Visibility) -->
+    <header id="hudTop" class="hud-top hidden">
+      <!-- Top-Left: Character Portrait, Stage Badge, Health & Energy -->
+      <div class="hud-left">
+        <div class="portrait-frame">
+          <canvas id="hudPortrait" width="64" height="64"></canvas>
+        </div>
+        <div class="vitals">
+          <div class="char-title">
+            <span class="name">SARAWANY</span>
+            <span id="hudStageBadge" class="badge">Prólogo: Tancredo - Rocinha</span>
+          </div>
+          <div class="bar-row" title="Vitalidade em Campo">
+            <span class="bar-label">HP</span>
+            <div class="bar-bg"><div id="hpFill" class="bar-fill hp" style="width:100%"></div></div>
+            <span id="hpVal" class="bar-num">100/100</span>
+          </div>
+          <div class="bar-row" title="Energia de Exploração">
+            <span class="bar-label">EN</span>
+            <div class="bar-bg"><div id="enFill" class="bar-fill en" style="width:100%"></div></div>
+            <span id="enVal" class="bar-num">100/100</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Center: Active Mission, Current Objective & Stage Progress -->
+      <div class="hud-center">
+        <div class="quest-pill" id="hudQuestBox">
+          <div class="quest-top-line">
+            <span class="quest-tag">OBJETIVO ATUAL</span>
+            <span id="hudCollectedBadge" class="collected-badge" title="Itens Coletados na Fase">🧪 0/3</span>
+          </div>
+          <div id="hudQuestTitle" class="quest-title">Raízes em Tancredo - Rocinha</div>
+          <div id="hudQuestProgress" class="quest-prog">Explore a comunidade e fale com os moradores</div>
+          <div class="quest-mini-track" title="Progresso da Missão">
+            <div id="hudMissionBar" class="quest-mini-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right: Compact Quick Inventory + Scientific Journal & System Icons -->
+      <div class="hud-right">
+        <div class="hud-top-actions">
+          <div class="score-pill">
+            <span title="Pontos de Pesquisa">🔬 <strong id="hudScore">0</strong></span>
+            <span title="Espécies Catalogadas">📖 <strong id="hudSpeciesCount">1/26</strong></span>
+          </div>
+          <div class="hud-buttons">
+            <button id="btnJournal" class="pixel-btn icon-btn" title="Diário Científico (J)" aria-label="Diário Científico">📖</button>
+            <button id="btnInventory" class="pixel-btn icon-btn" title="Mochila & Itens (I)" aria-label="Mochila">🎒</button>
+            <button id="btnMap" class="pixel-btn icon-btn" title="Mapa de Regiões (M)" aria-label="Mapa">🗺️</button>
+            <button id="btnTouchToggle" class="pixel-btn icon-btn" title="Alternar Controles Touch" aria-label="Controles Touch">🎮</button>
+            <button id="btnAudio" class="pixel-btn icon-btn" title="Áudio" aria-label="Áudio">🔊</button>
+            <button id="btnPause" class="pixel-btn icon-btn" title="Menu / Salvar (P)" aria-label="Configurações">⚙️</button>
+          </div>
+        </div>
+        <!-- Compact Quick Inventory Bar integrated in the TOP HUD -->
+        <div id="toolbelt" class="toolbelt-top" aria-label="Inventário Rápido"></div>
+      </div>
+    </header>
+
+    <!-- Contextual Interaction Prompt -->
+    <div id="interactToast" class="interact-toast hidden">Pressione [E] para investigar</div>
+
+    <!-- Modern 2D Pixel Art RPG Dialogue Box -->
+    <section id="dialogueBox" class="dialogue-box hidden" role="dialog" aria-live="polite">
+      <div id="dlgLeftSlot" class="dialogue-portrait-slot speaking">
+        <div class="dialogue-portrait-frame">
+          <canvas id="dlgPlayerCanvas" width="96" height="96"></canvas>
+        </div>
+        <span class="portrait-label">Sarawany</span>
+      </div>
+
+      <div class="dialogue-content" id="dialogueClickableArea">
+        <div class="dialogue-header">
+          <strong id="dialogueSpeaker">Sarawany</strong>
+          <span id="dialogueRole" class="role-tag">Estudante de Biologia • UEPB</span>
+          <span id="dialogueExprTag" class="expr-tag">Normal</span>
+        </div>
+        <p id="dialogueText" class="dialogue-text"></p>
+        <div id="dialogueChoices" class="dialogue-choices"></div>
+        <div class="dialogue-footer">
+          <span id="dialogueHint" class="dialogue-hint">Toque para acelerar ou continuar</span>
+          <button id="dialogueNextBtn" class="pixel-btn small-btn primary-btn">Continuar <span class="blink-arrow">▼</span></button>
+        </div>
+      </div>
+
+      <div id="dlgRightSlot" class="dialogue-portrait-slot listening hidden">
+        <div class="dialogue-portrait-frame npc-frame">
+          <canvas id="dlgNpcCanvas" width="96" height="96"></canvas>
+        </div>
+        <span id="dlgNpcLabel" class="portrait-label">Morador</span>
+      </div>
+    </section>
+
+    <!-- Modal Container (Journal, Inventory, Map, Pause/Save, Quiz) -->
+    <div id="modalBackdrop" class="modal-backdrop hidden">
+      <div id="modalWindow" class="pixel-panel modal-window">
+        <div class="modal-header">
+          <h2 id="modalTitle">Diário Científico</h2>
+          <button id="modalCloseBtn" class="pixel-btn danger-btn">✕</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Enlarged Ergonomic Android Multi-Touch Controls -->
+    <div id="touchControls" class="touch-controls hidden" aria-label="Controles Touch Android">
+      <div class="touch-left">
+        <button id="touchLeft" class="touch-pad-btn" type="button" aria-label="Mover para Esquerda">
+          <span class="btn-glyph">◀</span>
+        </button>
+        <button id="touchRight" class="touch-pad-btn" type="button" aria-label="Mover para Direita">
+          <span class="btn-glyph">▶</span>
+        </button>
+      </div>
+      <div class="touch-right">
+        <button id="touchTool" class="touch-act-btn purple" type="button" aria-label="Usar Lupa ou Câmera">
+          <span class="btn-glyph">🔬</span>
+          <span class="btn-sub">LUPA</span>
+        </button>
+        <button id="touchInteract" class="touch-act-btn green" type="button" aria-label="Interagir ou Conversar">
+          <span class="btn-glyph">E</span>
+          <span class="btn-sub">AGIR</span>
+        </button>
+        <button id="touchJump" class="touch-act-btn primary" type="button" aria-label="Pular">
+          <span class="btn-glyph">▲</span>
+          <span class="btn-sub">PULO</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

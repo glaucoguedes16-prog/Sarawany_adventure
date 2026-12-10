@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sarawany Adventure</string>
+    <string name="title_activity_main">Sarawany Adventure: Biology in Practice</string>
+    <string name="package_name">com.glaucoguedes.sarawanyadventure</string>
+    <string name="custom_url_scheme">com.glaucoguedes.sarawanyadventure</string>
+</resources>

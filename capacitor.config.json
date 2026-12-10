@@ -1,0 +1,13 @@
+{
+  "appId": "com.glaucoguedes.sarawanyadventure",
+  "appName": "Sarawany Adventure",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#161024",
+    "allowMixedContent": false
+  }
+}
